@@ -41,7 +41,10 @@ class Trade(unittest.TestCase):
             self.post("price", d), dict(单价="2.00", 总价="200.00", 利润元="350.00")
         )
         self.post("price", d | dict(比例="100"), 400)
-        q = self.one("报价")
+        product = self.post("save", dict(kind="产品", data=dict(品名="Lamp", 型号="L1")))
+        quote = d | dict(客户=str(self.one("客户")["id"]), 产品=str(product["id"]), 卖方="Test")
+        self.post("save", dict(kind="报价", data=quote))
+        q = next(r for r in self.c.get("/api/state").json["rows"] if r["kind"] == "报价")
         b = self.c.get("/api/excel/报价?quote=" + str(q["id"])).data
         sheet = load_workbook(io.BytesIO(b)).active
         self.assertEqual(sheet["B8"].value, q["data"]["总价"])
@@ -54,6 +57,8 @@ class Trade(unittest.TestCase):
         self.post("save", obj | dict(id=i, deleted=1, rev=1))
         self.post("save", obj | dict(id=i, deleted=0, rev=2))
         self.post("save", obj | dict(id=i, deleted=1, rev=1), 400)
+        contact = dict(姓名="Test", 单位=str(self.one("客户")["id"]))
+        self.post("save", dict(kind="联系人", data=contact))
         self.post("save", self.one("客户") | dict(deleted=1), 400)
 
     def test_excel(self):
@@ -76,7 +81,7 @@ class Trade(unittest.TestCase):
     def test_file_isolation(self):
         i = self.post(
             "upload",
-            dict(关联=str(self.one("产品")["id"]), file=(io.BytesIO(b"abc"), "x.txt")),
+            dict(关联=str(self.one("客户")["id"]), file=(io.BytesIO(b"abc"), "x.txt")),
             file=True,
         )["id"]
         url = "/api/file/" + str(i)
@@ -108,6 +113,7 @@ class Trade(unittest.TestCase):
             self.assertTrue(self.c.get("/api/state").json["locked"])
 
     def test_demo_history(self):
+        self.assertEqual([r["kind"] for r in self.rows], ["客户"])
         other = app.test_client().get("/api/state").json["rows"]
         self.assertNotEqual(self.rows[0]["id"], other[0]["id"])
         self.assertEqual(self.rows, self.c.get("/api/state").json["rows"])
