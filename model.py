@@ -64,133 +64,14 @@ def price(d):
 
 
 def samples(add):
-    import random
-
-    rng = random.Random(8)
-
-    def days(n):
-        return sorted(rng.choices(range(-55, 1), k=n))
-
-    customers = []
-    for i, t in enumerate(days(86)):
-        region = ["德国", "美国", "英国", "法国", "日本", "澳大利亚"][i % 6]
-        name = [
-            "Nordic Living",
-            "Atlas Imports",
-            "Oak & Co.",
-            "Maison Belle",
-            "Sora Trading",
-            "Pacific Home",
-        ][i % 6]
-        customers.append(
-            add(
-                "客户",
-                dict(
-                    公司=name + (" " + str(i + 1) if i < 80 else ""),
-                    国家=region,
-                    联系人=["Anna", "John", "Olivia", "Pierre", "Aki", "Leo"][i % 6],
-                    状态=["跟进中", "已成交", "已报价"][i % 3],
-                    等级="ASB"[i % 3],
-                    来源="展会",
-                ),
-                t,
-            )
-        )
-    suppliers = [
-        add(
-            "供应商",
-            dict(公司=n + "家居有限公司", 地区=n[:2], 评分=str(90 + i), 状态="合作中"),
-            -16 + i * 2,
-        )
-        for i, n in enumerate(
-            [
-                "深圳启明",
-                "宁波万禾",
-                "东莞晨光",
-                "杭州森木",
-                "广州优品",
-                "佛山星田",
-                "厦门青屿",
-                "上海明悦",
-            ]
-        )
-    ]
-    products = [
-        add(
-            "产品",
-            dict(品名=n, 型号="HT-20" + str(i), 分类="家居", 单位="PCS"),
-            -18 + i * 3 // 2,
-        )
-        for i, n in enumerate(
-            "双层保温杯 竹木收纳盒 陶瓷餐盘 便携咖啡壶 不锈钢餐具 亚麻桌布 玻璃水杯 硅胶餐垫 手冲咖啡套装 木质托盘 折叠水壶 香薰蜡烛".split()
-        )
-    ]
-    for i, s in enumerate(suppliers):
-        add(
-            "供货价",
-            dict(
-                产品=products[i // 3],
-                供应商=s,
-                单价元=str(12 + i),
-                起订量="100",
-                交期天="15",
-                含税="是",
-            ),
-            -8,
-        )
-    for i, t in enumerate(
-        days(62)
-        + [
-            day
-            for day, count in enumerate([3, 4, 6, 4, 3, 6, 7, 5, 2, 4, 6, 5, 3, 7], -13)
-            for _ in range(count)
-        ]
-    ):
-        add(
-            "询价",
-            dict(
-                需求="批量采购 " + str(i + 1),
-                客户=customers[-1 - i % 6],
-                产品=products[i % 12],
-                数量="500",
-                状态="比价中",
-            ),
-            t,
-        )
-        if (i % 2 and i < 62) or (i >= 62 and rng.random() < 0.56):
-            d = dict(
-                客户=customers[-1 - i % 6],
-                产品=products[i % 12],
-                数量="500",
-                币种="USD",
-                采购单价元="18",
-                汇率="7.1",
-                比例="20",
-                模式="毛利率",
-                卖方="Haituo",
-                条款="FOB",
-                状态="已发送",
-            )
-            add("报价", d, t)
-    for i, n in enumerate(
-        [
-            "确认保温杯样品颜色",
-            "跟进秋季新品报价",
-            "核对首批订货数量",
-            "发送新版产品目录",
-            "确认出厂交货时间",
-            "沟通定制包装方案",
-        ]
-    ):
-        add(
-            "跟进",
-            dict(
-                主题=n,
-                单位=customers[-1 - i] if i != 4 else suppliers[0],
-                方式=["邮件", "微信", "电话"][i % 3],
-                下次跟进日=date(i // 3),
-                跟进日=date(-i),
-                状态="待办",
-            ),
-            -i,
-        )
+    add(
+        "客户",
+        dict(
+            公司="Nordic Living",
+            国家="德国",
+            联系人="Anna",
+            状态="跟进中",
+            等级="A",
+            来源="展会",
+        ),
+    )
